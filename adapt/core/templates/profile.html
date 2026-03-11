@@ -1,0 +1,86 @@
+{% extends 'base.html' %} {% block title %}A.D.A.P.T — Profile{% endblock %} 
+{% block content %}
+
+<div class="profile-page">
+  <div class="profile-hero fade-up">
+    <div class="profile-av"><i class="bi bi-person-fill"></i></div>
+
+    <div class="profile-name">
+      {{ user.get_full_name|default:user.username }}
+    </div>
+
+    <div
+      style="
+        font-family: var(--f-mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.12em;
+        color: var(--t3);
+        margin: 0.25rem 0 0.75rem;
+      "
+    >
+      @{{ user.username }}{% if user.email %} &nbsp;·&nbsp; {{ user.email }}
+      {%endif %}
+    </div>
+
+    <span class="badge b-dev">
+      <i class="bi bi-shield-fill-check me-1"></i>ADAPT OPERATOR
+    </span>
+  </div>
+
+  <div class="pstat-grid">
+    <div class="pstat fade-up" style="animation-delay: 0.05s">
+      <div class="pstat-icon">❤️</div>
+      <div class="pstat-num">
+        {% if stats.avg_bpm %} {{ stats.avg_bpm|floatformat:0 }} {% else %} — {%endif %}
+      </div>
+      <div class="pstat-lbl">Avg BPM</div>
+    </div>
+
+    <div class="pstat fade-up" style="animation-delay: 0.09s">
+      <div class="pstat-icon">🚨</div>
+      <div class="pstat-num" style="color: var(--critical)">
+        {{ stats.total_falls|default:0 }}
+      </div>
+      <div class="pstat-lbl">Fall Events</div>
+    </div>
+
+    <div class="pstat fade-up" style="animation-delay: 0.13s">
+      <div class="pstat-icon">🆘</div>
+      <div class="pstat-num" style="color: var(--danger)">
+        {{ stats.total_sos|default:0 }}
+      </div>
+      <div class="pstat-lbl">SOS Triggers</div>
+    </div>
+
+    <div class="pstat fade-up" style="animation-delay: 0.17s">
+      <div class="pstat-icon">📋</div>
+      <div class="pstat-num" style="color: var(--safe)">
+        {{ total_contacts }}
+      </div>
+      <div class="pstat-lbl">Contacts</div>
+    </div>
+  </div>
+
+  <div
+    style="display: flex; gap: 0.75rem; flex-wrap: wrap"
+    class="fade-up"
+    style="animation-delay: 0.22s"
+  >
+    <a href="{% url 'dashboard' %}" class="btn-primary-adapt">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <a href="{% url 'contacts' %}" class="btn-primary-adapt">
+      <i class="bi bi-person-plus"></i> Contacts
+    </a>
+
+    <a
+      href="{% url 'logout' %}"
+      class="btn-red-adapt"
+      style="margin-left: auto; padding: 0.48rem 1rem; font-size: 0.76rem"
+    >
+      <i class="bi bi-box-arrow-right"></i> Sign Out
+    </a>
+  </div>
+</div>
+{% endblock %}

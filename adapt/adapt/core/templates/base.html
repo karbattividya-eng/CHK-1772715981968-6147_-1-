@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+  <head>
+    <title>ADAPT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: radial-gradient(circle at top, #081b2a 0%, #040f1a 100%);
+        font-family: "Orbitron", sans-serif;
+        color: #9edfff;
+      }
+
+      main {
+        border-top: 1px solid rgba(0, 212, 255, 0.15);
+      }
+
+      .top-bar {
+        padding: 15px 40px;
+        border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+      }
+
+      .logo-title {
+        font-size: 28px;
+        letter-spacing: 6px;
+        font-weight: bold;
+      }
+
+      .sub-title {
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: #2ccfff;
+      }
+
+      .live-indicator {
+        color: #00ff88;
+        font-size: 14px;
+      }
+
+      .neon-line {
+        height: 2px;
+        background: linear-gradient(90deg, #00f0ff, #003f5c);
+        margin: 15px 0 30px;
+      }
+
+      .card-cyber {
+        background: rgba(8, 25, 40, 0.8);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 20px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.05);
+      }
+
+      .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        color: #9edfff;
+      }
+
+      .form-control:focus {
+        box-shadow: 0 0 10px #00f0ff;
+        border-color: #00f0ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar d-flex justify-content-between align-items-center">
+      <div>
+        <div class="logo-title">A.D.A.P.T</div>
+        <div class="sub-title">AI DRIVEN DISTRESS ANALYSIS & PANIC TRAKING</div>
+      </div>
+      <div>
+        <span class="live-indicator">● LIVE</span>
+        <span id="clock" class="ms-3"></span>
+      </div>
+    </div>
+
+    <div class="neon-line"></div>
+
+    <div class="container-fluid px-5">{% block content %}{% endblock %}</div>
+
+    <script>
+      function updateClock() {
+        document.getElementById("clock").innerText =
+          new Date().toLocaleTimeString();
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+    </script>
+  </body>
+</html>

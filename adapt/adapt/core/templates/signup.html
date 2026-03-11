@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+
+        <div class="card-cyber">
+            <h2 class="text-center mb-4">CREATE ACCOUNT</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label>Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Password</label>
+                    {{ form.password }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Confirm Password</label>
+                    {{ form.confirm_password }}
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-success">Register</button>
+                </div>
+
+            </form>
+
+            <div class="text-center mt-3">
+                <a href="/login/" class="text-info">Already have an account? Login</a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,384 @@
+{% extends 'base.html' %} {% block title %}A.D.A.P.T — Dashboard{% endblock %}
+{% block content %}
+
+<!-- ══ ALARM BANNER ══ -->
+<div id="alarmBanner" class="alarm-banner d-none">
+  <div>
+    <div class="alarm-title">
+      <i class="bi bi-exclamation-octagon-fill"></i>&nbsp;CRITICAL EMERGENCY
+      DETECTED
+    </div>
+    <div class="alarm-meta">
+      DEVICE: <span id="aBannerDev">—</span> &nbsp;·&nbsp; BPM:
+      <span id="aBannerBpm">—</span> &nbsp;·&nbsp; IMMEDIATE RESPONSE REQUIRED
+    </div>
+  </div>
+  <button class="btn-stop" onclick="stopAlarm()">
+    <i class="bi bi-stop-circle"></i> Stop Alarm
+  </button>
+</div>
+
+<div class="dash-wrap">
+  <!-- ══ TOP ROW : Threat + 3 stat cards ═════════════════════════════════════ -->
+  <div class="top-row">
+    <!-- THREAT PANEL -->
+    <div class="threat-panel th-0 fade-up" id="threatPanel">
+      <div class="threat-glow"></div>
+      <div class="threat-eyebrow">Current Threat Level</div>
+      <div class="threat-name" id="tName">—</div>
+      <div class="threat-sub" id="tSub">Awaiting sensor data…</div>
+      <div class="threat-divider"></div>
+      <div class="threat-meta">
+        <div class="tmeta-row">
+          <span class="tmeta-key">Device</span>
+          <span class="tmeta-val" id="tDev">—</span>
+        </div>
+        <div class="tmeta-row">
+          <span class="tmeta-key">Last Seen</span>
+          <span class="tmeta-val" id="tTime">—</span>
+        </div>
+        <div class="tmeta-row">
+          <span class="tmeta-key">Total Incidents</span>
+          <span class="tmeta-val" id="tTotal">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEART RATE -->
+    <div class="stat-panel fade-up" style="animation-delay: 0.07s">
+      <div>
+        <span class="stat-emoji">❤️</span>
+        <div class="stat-label">Heart Rate</div>
+        <div class="stat-value" id="sBpm" style="color: var(--crit)">—</div>
+        <div class="stat-unit">BPM</div>
+      </div>
+      <div class="bpm-track">
+        <div
+          class="bpm-fill"
+          id="bpmFill"
+          style="width: 0%; background: var(--crit)"
+        ></div>
+      </div>
+    </div>
+
+    <!-- FALL DETECTED -->
+    <div class="stat-panel fade-up" style="animation-delay: 0.12s">
+      <div>
+        <span class="stat-emoji">🚨</span>
+        <div class="stat-label">Fall Detected</div>
+        <div class="stat-value" id="sFall" style="color: var(--safe)">—</div>
+        <div class="stat-unit">Status</div>
+      </div>
+    </div>
+
+    <!-- SOS SIGNAL -->
+    <div class="stat-panel fade-up" style="animation-delay: 0.17s">
+      <div>
+        <span class="stat-emoji">🆘</span>
+        <div class="stat-label">SOS Signal</div>
+        <div class="stat-value" id="sSos" style="color: var(--safe)">—</div>
+        <div class="stat-unit">Status</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══  Map + Table ════════════════════════════════════════════ -->
+  <div class="bottom-row">
+    <!-- MAP -->
+    <!-- MAP -->
+    <div class="map-panel fade-up" style="animation-delay: 0.22s">
+      <div class="panel-hdr">
+        <div class="panel-title">
+          <i class="bi bi-geo-alt-fill"></i> Live Location
+        </div>
+        <span class="panel-badge">Auto-Updates</span>
+      </div>
+      <div
+        id="map"
+        style="
+          height: 100%;
+          width: 100%;
+          min-height: 400px;
+          border-radius: 12px;
+          overflow: hidden;
+        "
+      ></div>
+    </div>
+
+    <!-- INCIDENT LOG TABLE -->
+    <div class="table-panel fade-up" style="animation-delay: 0.27s">
+      <div class="panel-hdr">
+        <div class="panel-title"><i class="bi bi-table"></i> Incident Log</div>
+        <span class="panel-badge" id="incCount">0 Records</span>
+      </div>
+      <div class="table-scroll">
+        <table class="inc">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Device</th>
+              <th>Threat</th>
+              <th>BPM</th>
+              <th>Fall</th>
+              <th>SOS</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="incBody">
+            <tr>
+              <td colspan="7" class="empty-state">
+                <i class="bi bi-broadcast-pin"></i>
+                Awaiting sensor data…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="alarmAudio" loop>
+  <source
+    src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"
+    type="audio/ogg"
+  />
+</audio>
+
+{% endblock %} {% block extra_js %}
+<script>
+async function loadIncidents() {
+    try {
+        const response = await fetch("/api/incidents/");
+        const data = await response.json();
+
+        const totalIncidents = data.length;
+
+        document.getElementById("incCount").innerText = totalIncidents + " Records";
+
+    } catch (error) {
+        console.error("Error loading incidents:", error);
+    }
+}
+
+loadIncidents();
+</script>
+<script>
+  /* ── Threat config ───────────────────────────────────────────────────────── */
+  const TC = {
+    0: {
+      name: "SAFE",
+      sub: "All systems nominal",
+      cls: "th-0",
+      color: "var(--safe)",
+    },
+    1: {
+      name: "WARNING",
+      sub: "Threat Level 1  ·  Elevated vitals",
+      cls: "th-1",
+      color: "var(--warn)",
+    },
+    2: {
+      name: "HIGH RISK",
+      sub: "Threat Level 2  ·  Dangerous condition",
+      cls: "th-2",
+      color: "var(--hi)",
+    },
+    3: {
+      name: "CRITICAL",
+      sub: "Threat Level 3  ·  SOS Activated · Emergency",
+      cls: "th-3",
+      color: "var(--crit)",
+    },
+  };
+
+  const BCLS = { 0: "b-safe", 1: "b-warn", 2: "b-hi", 3: "b-crit" };
+  const BLBL = { 0: "SAFE", 1: "WARNING", 2: "HIGH RISK", 3: "CRITICAL" };
+
+  let map, marker;
+  let alarmActive = false,
+    alarmStopped = false;
+  const audio = document.getElementById("alarmAudio");
+
+  /* ── Google Maps ─────────────────────────────────────────────────────────── */
+  function initMap() {
+    const location = { lat: 17.6806, lng: 75.93155 };
+
+    const map = new google.maps.Map(document.getElementById("map"), {
+      zoom: 13,
+      center: location,
+    });
+
+    const marker = new google.maps.Marker({
+      position: location,
+      map: map,
+    });
+  }
+  document.addEventListener("DOMContentLoaded", initMap);
+
+  /* ── Apply threat state ──────────────────────────────────────────────────── */
+  function applyThreat(level, d) {
+    const cfg = TC[level] || TC[0];
+    const panel = document.getElementById("threatPanel");
+    panel.className = "threat-panel fade-up " + cfg.cls;
+
+    const nameEl = document.getElementById("tName");
+    nameEl.textContent = cfg.name;
+    nameEl.style.color = cfg.color;
+    document.getElementById("tSub").textContent = cfg.sub;
+
+    // BPM colour
+    document.getElementById("sBpm").style.color = cfg.color;
+    const fill = document.getElementById("bpmFill");
+    fill.style.background = cfg.color;
+
+    // Fall
+    const fEl = document.getElementById("sFall");
+    fEl.textContent = d.fall_detected ? "YES" : "NO";
+    fEl.style.color = d.fall_detected ? "var(--crit)" : "var(--safe)";
+
+    // SOS
+    const sEl = document.getElementById("sSos");
+    sEl.textContent = d.sos ? "ACTIVE" : "INACTIVE";
+    sEl.style.color = d.sos ? "var(--crit)" : "var(--safe)";
+  }
+
+  /* ── Alarm ───────────────────────────────────────────────────────────────── */
+  function startAlarm(dev, bpm) {
+    if (alarmStopped) return;
+    alarmActive = true;
+    document.getElementById("alarmBanner").classList.remove("d-none");
+    document.getElementById("aBannerDev").textContent = dev;
+    document.getElementById("aBannerBpm").textContent = bpm;
+    audio.play().catch(() => {});
+    document.body.classList.add("alarming");
+  }
+
+  function stopAlarm() {
+    alarmActive = false;
+    alarmStopped = true;
+    document.getElementById("alarmBanner").classList.add("d-none");
+    audio.pause();
+    audio.currentTime = 0;
+    document.body.classList.remove("alarming");
+    setTimeout(() => {
+      alarmStopped = false;
+    }, 30000);
+  }
+
+  /* ── Render table (NO coordinates column) ───────────────────────────────── */
+  function renderTable(rows) {
+    const tbody = document.getElementById("incBody");
+
+    if (!rows || !rows.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">
+      <i class="bi bi-broadcast-pin"></i>No incidents yet — run: python test_sender.py
+    </td></tr>`;
+      document.getElementById("incCount").textContent = "0 Records";
+      return;
+    }
+
+    document.getElementById("incCount").textContent = rows.length + " Records";
+    document.getElementById("tTotal").textContent = rows.length;
+
+    tbody.innerHTML = rows
+      .slice(0, 30)
+      .map((r, i) => {
+        const bc = BCLS[r.threat_level] || "b-no";
+        const lbl = BLBL[r.threat_level] || r.threat_label;
+        const rc =
+          r.threat_level === 3
+            ? "tr-crit"
+            : r.threat_level === 2
+              ? "tr-hi"
+              : "";
+        const bpmCol =
+          ["var(--safe)", "var(--warn)", "var(--hi)", "var(--crit)"][
+            r.threat_level
+          ] || "var(--t1)";
+
+        const fallHtml = r.fall_detected
+          ? `<span class="badge b-yes"><i class="bi bi-exclamation-triangle-fill"></i> YES</span>`
+          : `<span class="badge b-no">— NO</span>`;
+
+        const sosHtml = r.sos
+          ? `<span class="badge b-yes"><i class="bi bi-exclamation-triangle-fill"></i> YES</span>`
+          : `<span class="badge b-no">— NO</span>`;
+
+        return `<tr class="${rc}">
+      <td class="rn">${i + 1}</td>
+      <td><span class="badge b-dev">${r.device_id}</span></td>
+      <td><span class="badge ${bc}">${lbl}</span></td>
+      <td class="bpm-cell" style="color:${bpmCol};">${parseFloat(r.bpm).toFixed(0)}</td>
+      <td>${fallHtml}</td>
+      <td>${sosHtml}</td>
+      <td class="ts-cell">${r.timestamp}</td>
+    </tr>`;
+      })
+      .join("");
+  }
+
+  /* ── Poll every 5 s ──────────────────────────────────────────────────────── */
+  async function poll() {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch("/api/latest/"),
+        fetch("/api/incidents/"),
+      ]);
+      const latest = await r1.json();
+      const list = await r2.json();
+
+      if (latest.no_data) {
+        renderTable([]);
+        return;
+      }
+
+      const bpm = parseFloat(latest.bpm);
+
+      applyThreat(latest.threat_level, latest);
+
+      document.getElementById("sBpm").textContent = bpm.toFixed(0);
+      document.getElementById("bpmFill").style.width =
+        Math.min(100, (bpm / 220) * 100) + "%";
+
+      document.getElementById("tDev").textContent = latest.device_id;
+      const ts = latest.timestamp || "";
+      document.getElementById("tTime").textContent = ts.includes(" ")
+        ? ts.split(" ")[1]
+        : ts;
+
+      // Move map marker
+      if (map && latest.latitude && latest.longitude) {
+        const pos = {
+          lat: parseFloat(latest.latitude),
+          lng: parseFloat(latest.longitude),
+        };
+        marker.setPosition(pos);
+        map.panTo(pos);
+      }
+
+      // Alarm
+      if (latest.threat_level === 3) {
+        startAlarm(latest.device_id, bpm.toFixed(0));
+      } else if (latest.threat_level <= 1 && alarmActive) {
+        stopAlarm();
+        alarmStopped = false;
+      }
+
+      renderTable(list);
+    } catch (e) {
+      console.error("Poll:", e);
+    }
+  }
+
+  poll();
+  setInterval(poll, 5000);
+</script>
+
+<script
+  async
+  defer
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDx_4JvuLHfOVZ1Ix7itpebXtRI0_lEXYc&callback=initMap"
+></script>
+
+{% endblock %}

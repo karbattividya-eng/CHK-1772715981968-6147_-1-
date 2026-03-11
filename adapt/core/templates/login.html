@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login – A.D.A.P.T</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #0d1117;
+        color: #e6edf3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .auth-card {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 16px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 420px;
+      }
+      .brand {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .brand-icon {
+        font-size: 3rem;
+        color: #58a6ff;
+      }
+      .brand-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #58a6ff;
+        letter-spacing: 2px;
+      }
+      .brand-sub {
+        color: #8b949e;
+        font-size: 0.85rem;
+      }
+      .form-control {
+        background: #21262d;
+        border-color: #30363d;
+        color: #e6edf3;
+      }
+      .form-control:focus {
+        background: #21262d;
+        color: #e6edf3;
+        border-color: #58a6ff;
+        box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+      }
+      .btn-primary {
+        background: #58a6ff;
+        border-color: #58a6ff;
+        font-weight: 600;
+        width: 100%;
+      }
+      .btn-primary:hover {
+        background: #79b8ff;
+      }
+      label {
+        color: #8b949e;
+        font-size: 0.85rem;
+      }
+      a {
+        color: #58a6ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-icon"><i class="fas fa-shield-heart"></i></div>
+        <div class="brand-title">A.D.A.P.T</div>
+        <div class="brand-sub">
+          AI Driven Distress Analysis & Panic Tracking
+        </div>
+      </div>
+
+      {% if messages %} {% for msg in messages %}
+      <div class="alert alert-danger py-2">{{ msg }}</div>
+      {% endfor %} {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label>Username</label>
+          <input
+            type="text"
+            name="username"
+            class="form-control mt-1"
+            placeholder="Enter username"
+            required
+            autofocus
+          />
+        </div>
+        <div class="mb-4">
+          <label>Password</label>
+          <input
+            type="password"
+            name="password"
+            class="form-control mt-1"
+            placeholder="Enter password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary py-2">
+          <i class="fas fa-sign-in-alt me-2"></i>Login
+        </button>
+      </form>
+
+      <p
+        class="text-center mt-3 mb-0"
+        style="color: #8b949e; font-size: 0.9rem"
+      >
+        Don't have an account? <a href="{% url 'signup' %}">Sign up</a>
+      </p>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

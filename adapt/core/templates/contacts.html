@@ -1,0 +1,323 @@
+{% extends 'base.html' %} {% block title %}A.D.A.P.T — Contacts{% endblock %} {%
+{% block content %}
+<div class="page-wrap">
+  <div class="page-hdr fade-up">
+    <div class="page-title">
+      <i class="bi bi-person-lines-fill"></i>Emergency Contacts
+    </div>
+    <button
+      class="btn-primary-adapt"
+      data-bs-toggle="modal"
+      data-bs-target="#addModal"
+    >
+      <i class="bi bi-plus-circle"></i> Add Contact
+    </button>
+  </div>
+
+  {% if contacts %}
+  <div class="table-panel fade-up">
+    <div class="panel-header">
+      <div class="panel-title"><i class="bi bi-table"></i>Contact Registry</div>
+      <span class="panel-badge">
+        {{ contacts|length }} Contact{% if contacts|length != 1 %}s{% endif %}
+      </span>
+    </div>
+
+    <div class="table-scroll">
+      <table class="inc">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Relationship</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for c in contacts %}
+          <tr>
+            <td class="rn">{{ forloop.counter|stringformat:"02d" }}</td>
+
+            <td style="font-weight: 600; letter-spacing: 0.04em">
+              {{ c.name }}
+            </td>
+
+            <td
+              style="
+                font-family: var(--f-mono);
+                font-size: 0.75rem;
+                color: var(--safe);
+              "
+            >
+              <i class="bi bi-telephone me-1"></i>{{ c.phone_number }}
+            </td>
+
+            <td>
+              <span class="badge b-dev">{{ c.get_relationship_display }}</span>
+            </td>
+
+            <td>
+              <div style="display: flex; gap: 0.5rem">
+                <button
+                  class="btn-blue-adapt"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editM{{ c.pk }}"
+                >
+                  <i class="bi bi-pencil"></i> Edit
+                </button>
+
+                <button
+                  class="btn-red-adapt"
+                  data-bs-toggle="modal"
+                  data-bs-target="#delM{{ c.pk }}"
+                >
+                  <i class="bi bi-trash"></i> Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+
+  <div class="table-panel fade-up">
+    <div class="empty-state" style="padding: 4rem">
+      <i class="bi bi-person-x-fill"></i>
+
+      No contacts yet.<br />
+
+      <span style="font-size: 0.65rem; color: var(--t3)">
+        Add contacts to receive SMS alerts on Critical events.
+      </span>
+
+      <br /><br />
+
+      <button
+        class="btn-primary-adapt"
+        data-bs-toggle="modal"
+        data-bs-target="#addModal"
+        style="margin-top: 0.5rem"
+      >
+        <i class="bi bi-plus-circle"></i> Add First Contact
+      </button>
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+
+<!-- ADD MODAL -->
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-person-plus me-2"></i>Add Emergency Contact
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+
+      <form method="post" action="{% url 'add_contact' %}">
+        {% csrf_token %}
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Full Name *</label>
+            {{ form.name }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Phone Number *</label>
+            {{ form.phone_number }}
+
+            <div class="form-text">
+              Include country code — e.g. +91XXXXXXXXXX
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Relationship</label>
+            {{ form.relationship }}
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost-adapt" data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+          <button type="submit" class="btn-primary-adapt">
+            <i class="bi bi-check2-circle"></i> Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% for c in contacts %}
+
+<!-- EDIT -->
+
+<div class="modal fade" id="editM{{ c.pk }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-pencil me-2"></i>Edit Contact
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+
+      <form method="post" action="{% url 'edit_contact' c.pk %}">
+        {% csrf_token %}
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              value="{{ c.name }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Phone Number</label>
+
+            <input
+              type="text"
+              name="phone_number"
+              class="form-control"
+              value="{{ c.phone_number }}"
+              required
+            />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Relationship</label>
+
+            <select name="relationship" class="form-select">
+              {% for val,lbl in form.fields.relationship.choices %}
+
+              <option
+                value="{{ val }}"
+                {%
+                if
+                val=""
+                ="c.relationship"
+                %}selected{%
+                endif
+                %}
+              >
+                {{ lbl }}
+              </option>
+
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost-adapt" data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn-blue-adapt"
+            style="padding: 0.48rem 1rem; font-size: 0.78rem"
+          >
+            <i class="bi bi-check2"></i> Update
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE -->
+
+<div class="modal fade" id="delM{{ c.pk }}" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div
+      class="modal-content"
+      style="border-color: rgba(255, 23, 68, 0.35) !important"
+    >
+      <div
+        class="modal-header"
+        style="border-bottom-color: rgba(255, 23, 68, 0.2) !important"
+      >
+        <h5 class="modal-title" style="color: var(--critical) !important">
+          <i class="bi bi-trash me-2"></i>Remove Contact
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+
+      <div class="modal-body" style="font-size: 0.82rem">
+        Remove <strong style="color: var(--cyan)">{{ c.name }}</strong> from
+        emergency contacts?
+
+        <div
+          style="
+            font-family: var(--f-mono);
+            font-size: 0.65rem;
+            color: var(--t3);
+            margin-top: 0.4rem;
+          "
+        >
+          They will no longer receive SMS alerts.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost-adapt" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <form
+          method="post"
+          action="{% url 'delete_contact' c.pk %}"
+          class="d-inline"
+        >
+          {% csrf_token %}
+
+          <button
+            type="submit"
+            class="btn-red-adapt"
+            style="padding: 0.45rem 0.9rem; font-size: 0.76rem"
+          >
+            <i class="bi bi-trash-fill"></i> Confirm Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endfor %} {% endblock %}
